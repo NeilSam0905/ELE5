@@ -1,0 +1,6 @@
+# Installers and other large binaries (GitHub rejects files over 100 MB)
+*.exe
+
+# macOS archive leftovers
+__MACOSX/
+.DS_Store

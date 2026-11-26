@@ -1,0 +1,18 @@
+{
+  "rawRows": 8551,
+  "cleanRows": 8500,
+  "removedRows": 51,
+  "exceptionRows": 0,
+  "cellsFixed": 212,
+  "auditedRows": 6106,
+  "notYetAuditedRows": 2394,
+  "fixes": [
+    { "label": "Exact duplicate rows removed (kept first copy)", "rows": 51 },
+    { "label": "Species Group standardized to Title Case (e.g. \"FRUIT TREE\" → \"Fruit Tree\", \"Native\" → \"Native Hardwood\")", "rows": 127 },
+    { "label": "Blank Funding Partner Type filled with \"Unknown\" (row kept)", "rows": 85 },
+    { "label": "Leading/trailing whitespace trimmed on text fields", "rows": 32 }
+  ],
+  "guards": "17 validation rules checked IDs, date ranges, positive values, survivors ≤ planted, audit timing (350–399 days), one audit per planting, and region/site consistency. 0 rows failed — no exceptions.",
+  "joins": "Plantings joined to Survival_Audits on Planting ID (6,106 of 8,500 plantings have reached their 12-month audit) and to Site_Managers on Region.",
+  "asOf": "2026-11-26"
+}

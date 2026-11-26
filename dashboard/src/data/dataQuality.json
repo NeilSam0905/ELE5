@@ -1,0 +1,2737 @@
+{
+ "reconciliation": {
+  "raw": 8551,
+  "clean": 8500,
+  "removed": 51,
+  "exceptions": 0
+ },
+ "rules": [
+  {
+   "id": "R1",
+   "type": "Fix",
+   "rule": "No duplicate rows",
+   "columns": "All Plantings columns",
+   "check": "Row is identical to an earlier row",
+   "fix": "Keep the first copy, remove the rest",
+   "affected": 51
+  },
+  {
+   "id": "R2",
+   "type": "Fix",
+   "rule": "No leading or trailing spaces",
+   "columns": "Every text column, all 3 files",
+   "check": "Value differs from its trimmed value",
+   "fix": "Trim",
+   "affected": 32
+  },
+  {
+   "id": "R3",
+   "type": "Fix",
+   "rule": "Species Group uses one standard Title Case label",
+   "columns": "Species Group",
+   "check": "Not one of: Mangrove, Native Hardwood, Bamboo, Fruit Tree, Exotic Fast-growing",
+   "fix": "Rebuild from Species using the lookup below",
+   "affected": 127
+  },
+  {
+   "id": "R4",
+   "type": "Fix",
+   "rule": "No blank Funding Partner Type",
+   "columns": "Funding Partner Type",
+   "check": "Empty or missing",
+   "fix": "Fill with Unknown; keep the row",
+   "affected": 85
+  },
+  {
+   "id": "R5",
+   "type": "Guard",
+   "rule": "Text columns hold only allowed values",
+   "columns": "Region, Ecosystem, Species, Site Name, Main Cause of Loss, Nursery On Site, Funding Partner Type",
+   "check": "Value not in the allowed list",
+   "fix": "Send to Exceptions",
+   "affected": 0
+  },
+  {
+   "id": "R6",
+   "type": "Guard",
+   "rule": "IDs follow the pattern",
+   "columns": "Planting ID (P + 5 digits), Audit ID (A + 5 digits)",
+   "check": "Pattern does not match",
+   "fix": "Send to Exceptions",
+   "affected": 0
+  },
+  {
+   "id": "R7",
+   "type": "Guard",
+   "rule": "Dates are real dates in YYYY-MM-DD",
+   "columns": "Planting Date, Audit Date, Manager Since",
+   "check": "Cannot be converted to a date",
+   "fix": "Send to Exceptions",
+   "affected": 0
+  },
+  {
+   "id": "R8",
+   "type": "Guard",
+   "rule": "Planting Date is inside the review period",
+   "columns": "Planting Date",
+   "check": "Before 2022-01-01 or after 2025-12-31",
+   "fix": "Send to Exceptions",
+   "affected": 0
+  },
+  {
+   "id": "R9",
+   "type": "Guard",
+   "rule": "Counts are whole numbers above 0",
+   "columns": "Seedlings Planted, Volunteers, Seedlings Surviving",
+   "check": "Not a whole number, or 0 or less",
+   "fix": "Send to Exceptions",
+   "affected": 0
+  },
+  {
+   "id": "R10",
+   "type": "Guard",
+   "rule": "Measures and costs are above 0",
+   "columns": "Hectares Covered, Volunteer Hours, Seedling Cost (PHP), Site Prep & Maintenance Cost (PHP)",
+   "check": "0 or less, or missing",
+   "fix": "Send to Exceptions",
+   "affected": 0
+  },
+  {
+   "id": "R11",
+   "type": "Guard",
+   "rule": "Survivors cannot exceed seedlings planted",
+   "columns": "Seedlings Surviving vs Seedlings Planted",
+   "check": "Surviving greater than Planted",
+   "fix": "Send to Exceptions",
+   "affected": 0
+  },
+  {
+   "id": "R12",
+   "type": "Guard",
+   "rule": "Audit happens about 12 months after planting",
+   "columns": "Audit Date vs Planting Date",
+   "check": "Audit before planting, or outside 300 to 450 days (actual range 350 to 399)",
+   "fix": "Send to Exceptions",
+   "affected": 0
+  },
+  {
+   "id": "R13",
+   "type": "Guard",
+   "rule": "One planting has at most one audit",
+   "columns": "Survival_Audits Planting ID",
+   "check": "Planting ID appears more than once",
+   "fix": "Send to Exceptions",
+   "affected": 0
+  },
+  {
+   "id": "R14",
+   "type": "Guard",
+   "rule": "Every audit belongs to a real planting",
+   "columns": "Survival_Audits Planting ID",
+   "check": "Not found in Clean_Plantings",
+   "fix": "Send to Exceptions",
+   "affected": 0
+  },
+  {
+   "id": "R15",
+   "type": "Guard",
+   "rule": "Each site belongs to one region and one ecosystem",
+   "columns": "Site Name, Region, Ecosystem",
+   "check": "A Site Name with more than one Region or Ecosystem",
+   "fix": "Send to Exceptions",
+   "affected": 0
+  },
+  {
+   "id": "R16",
+   "type": "Guard",
+   "rule": "Every region has a manager record",
+   "columns": "Region",
+   "check": "Region not in Site_Managers",
+   "fix": "Send to Exceptions",
+   "affected": 0
+  },
+  {
+   "id": "R17",
+   "type": "Derived",
+   "rule": "Planting Year and Planting Month",
+   "columns": "Planting Date",
+   "check": "Taken from Planting Date, never Audit Date",
+   "fix": "Add column",
+   "affected": null
+  },
+  {
+   "id": "R18",
+   "type": "Derived",
+   "rule": "Dry Season Flag",
+   "columns": "Planting Month",
+   "check": "Yes if month is 3, 4 or 5, else No",
+   "fix": "Add column",
+   "affected": null
+  },
+  {
+   "id": "R19",
+   "type": "Derived",
+   "rule": "Audited Flag",
+   "columns": "Audit ID",
+   "check": "Yes if the planting has a matching audit, else No",
+   "fix": "Add column",
+   "affected": null
+  },
+  {
+   "id": "R20",
+   "type": "Derived",
+   "rule": "Total Cost (PHP)",
+   "columns": "Seedling Cost (PHP), Site Prep & Maintenance Cost (PHP)",
+   "check": "Sum of the two cost columns",
+   "fix": "Add column",
+   "affected": null
+  }
+ ],
+ "speciesLookup": [
+  {
+   "group": "Mangrove",
+   "species": "Api-api, Bakawan, Pagatpat"
+  },
+  {
+   "group": "Native Hardwood",
+   "species": "Molave, Narra, White Lauan, Yakal"
+  },
+  {
+   "group": "Bamboo",
+   "species": "Bolo Bamboo, Kawayan Tinik"
+  },
+  {
+   "group": "Fruit Tree",
+   "species": "Cacao, Coffee, Jackfruit, Mango"
+  },
+  {
+   "group": "Exotic Fast-growing",
+   "species": "Falcata, Gmelina, Mahogany"
+  }
+ ],
+ "removed": [
+  {
+   "rawRow": 1420,
+   "keptRow": 1419,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P06157",
+   "date": "2022-09-04",
+   "site": "Panguil Bay Mangroves",
+   "region": "Northern Mindanao",
+   "species": "Bakawan",
+   "planted": 1253
+  },
+  {
+   "rawRow": 1442,
+   "keptRow": 1441,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P04674",
+   "date": "2022-09-07",
+   "site": "Zambales Agroforest",
+   "region": "Central Luzon",
+   "species": "Mango",
+   "planted": 819
+  },
+  {
+   "rawRow": 1497,
+   "keptRow": 1496,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P03761",
+   "date": "2022-09-15",
+   "site": "Mt. Arayat Watershed",
+   "region": "Central Luzon",
+   "species": "Narra",
+   "planted": 512
+  },
+  {
+   "rawRow": 1729,
+   "keptRow": 1728,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P05552",
+   "date": "2022-10-27",
+   "site": "Pampanga River Bank",
+   "region": "Central Luzon",
+   "species": "Molave",
+   "planted": 265
+  },
+  {
+   "rawRow": 1763,
+   "keptRow": 1762,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P00081",
+   "date": "2022-11-09",
+   "site": "Surigao Upland Watershed",
+   "region": "Caraga",
+   "species": "Narra",
+   "planted": 130
+  },
+  {
+   "rawRow": 1798,
+   "keptRow": 1797,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P03492",
+   "date": "2022-11-26",
+   "site": "Pampanga River Bank",
+   "region": "Central Luzon",
+   "species": "Molave",
+   "planted": 1640
+  },
+  {
+   "rawRow": 2107,
+   "keptRow": 2106,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P06193",
+   "date": "2023-03-14",
+   "site": "Albay Agroforest",
+   "region": "Bicol",
+   "species": "Narra",
+   "planted": 836
+  },
+  {
+   "rawRow": 2199,
+   "keptRow": 2198,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P00715",
+   "date": "2023-03-27",
+   "site": "Sorsogon Bay Mangroves",
+   "region": "Bicol",
+   "species": "Api-api",
+   "planted": 248
+  },
+  {
+   "rawRow": 2314,
+   "keptRow": 2313,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P07535",
+   "date": "2023-04-13",
+   "site": "Zambales Agroforest",
+   "region": "Central Luzon",
+   "species": "Yakal",
+   "planted": 975
+  },
+  {
+   "rawRow": 2328,
+   "keptRow": 2327,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P07501",
+   "date": "2023-04-14",
+   "site": "Bicol River Bank",
+   "region": "Bicol",
+   "species": "Narra",
+   "planted": 91
+  },
+  {
+   "rawRow": 2891,
+   "keptRow": 2890,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P05539",
+   "date": "2023-07-05",
+   "site": "Siargao Mangroves",
+   "region": "Caraga",
+   "species": "Bakawan",
+   "planted": 553
+  },
+  {
+   "rawRow": 2900,
+   "keptRow": 2899,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P04928",
+   "date": "2023-07-06",
+   "site": "Pagsanjan Riverbank",
+   "region": "CALABARZON",
+   "species": "Bolo Bamboo",
+   "planted": 287
+  },
+  {
+   "rawRow": 2965,
+   "keptRow": 2964,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P01495",
+   "date": "2023-07-13",
+   "site": "Guiuan Mangroves",
+   "region": "Eastern Visayas",
+   "species": "Pagatpat",
+   "planted": 865
+  },
+  {
+   "rawRow": 2996,
+   "keptRow": 2995,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P04242",
+   "date": "2023-07-16",
+   "site": "Bukidnon Agroforest",
+   "region": "Northern Mindanao",
+   "species": "Jackfruit",
+   "planted": 321
+  },
+  {
+   "rawRow": 3126,
+   "keptRow": 3125,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P02597",
+   "date": "2023-08-03",
+   "site": "Mt. Kitanglad Buffer Zone",
+   "region": "Northern Mindanao",
+   "species": "Molave",
+   "planted": 401
+  },
+  {
+   "rawRow": 3173,
+   "keptRow": 3172,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P05799",
+   "date": "2023-08-07",
+   "site": "Panguil Bay Mangroves",
+   "region": "Northern Mindanao",
+   "species": "Pagatpat",
+   "planted": 732
+  },
+  {
+   "rawRow": 3647,
+   "keptRow": 3646,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P08130",
+   "date": "2023-10-05",
+   "site": "Surigao Upland Watershed",
+   "region": "Caraga",
+   "species": "Yakal",
+   "planted": 1366
+  },
+  {
+   "rawRow": 3725,
+   "keptRow": 3724,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P02910",
+   "date": "2023-10-16",
+   "site": "Siargao Mangroves",
+   "region": "Caraga",
+   "species": "Bakawan",
+   "planted": 206
+  },
+  {
+   "rawRow": 4203,
+   "keptRow": 4202,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P03511",
+   "date": "2024-03-12",
+   "site": "Mt. Banahaw Foothills",
+   "region": "CALABARZON",
+   "species": "Bolo Bamboo",
+   "planted": 369
+  },
+  {
+   "rawRow": 4509,
+   "keptRow": 4508,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P03060",
+   "date": "2024-04-23",
+   "site": "Tacloban Bay Mangroves",
+   "region": "Eastern Visayas",
+   "species": "Api-api",
+   "planted": 996
+  },
+  {
+   "rawRow": 4549,
+   "keptRow": 4548,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P01644",
+   "date": "2024-04-28",
+   "site": "Mt. Banahaw Foothills",
+   "region": "CALABARZON",
+   "species": "Kawayan Tinik",
+   "planted": 741
+  },
+  {
+   "rawRow": 4965,
+   "keptRow": 4964,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P00434",
+   "date": "2024-06-28",
+   "site": "Bataan Coast Mangroves",
+   "region": "Central Luzon",
+   "species": "Bakawan",
+   "planted": 426
+  },
+  {
+   "rawRow": 4980,
+   "keptRow": 4979,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P06385",
+   "date": "2024-07-01",
+   "site": "Zambales Agroforest",
+   "region": "Central Luzon",
+   "species": "Coffee",
+   "planted": 1035
+  },
+  {
+   "rawRow": 5153,
+   "keptRow": 5152,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P05625",
+   "date": "2024-07-18",
+   "site": "Siargao Mangroves",
+   "region": "Caraga",
+   "species": "Pagatpat",
+   "planted": 175
+  },
+  {
+   "rawRow": 5357,
+   "keptRow": 5356,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P06320",
+   "date": "2024-08-10",
+   "site": "Agusan Agroforest",
+   "region": "Caraga",
+   "species": "White Lauan",
+   "planted": 684
+  },
+  {
+   "rawRow": 5670,
+   "keptRow": 5669,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P06070",
+   "date": "2024-09-13",
+   "site": "Pampanga River Bank",
+   "region": "Central Luzon",
+   "species": "Molave",
+   "planted": 900
+  },
+  {
+   "rawRow": 5745,
+   "keptRow": 5744,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P05448",
+   "date": "2024-09-21",
+   "site": "Calatagan Mangroves",
+   "region": "CALABARZON",
+   "species": "Pagatpat",
+   "planted": 723
+  },
+  {
+   "rawRow": 5876,
+   "keptRow": 5875,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P05056",
+   "date": "2024-10-12",
+   "site": "Sorsogon Bay Mangroves",
+   "region": "Bicol",
+   "species": "Pagatpat",
+   "planted": 1377
+  },
+  {
+   "rawRow": 6018,
+   "keptRow": 6017,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P00062",
+   "date": "2024-11-14",
+   "site": "Agusan Agroforest",
+   "region": "Caraga",
+   "species": "White Lauan",
+   "planted": 638
+  },
+  {
+   "rawRow": 6029,
+   "keptRow": 6028,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P01563",
+   "date": "2024-11-17",
+   "site": "Sorsogon Bay Mangroves",
+   "region": "Bicol",
+   "species": "Pagatpat",
+   "planted": 409
+  },
+  {
+   "rawRow": 6079,
+   "keptRow": 6078,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P06568",
+   "date": "2024-12-02",
+   "site": "Cagayan River Bank",
+   "region": "Northern Mindanao",
+   "species": "Narra",
+   "planted": 875
+  },
+  {
+   "rawRow": 6098,
+   "keptRow": 6097,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P02489",
+   "date": "2024-12-08",
+   "site": "Mt. Banahaw Foothills",
+   "region": "CALABARZON",
+   "species": "Gmelina",
+   "planted": 462
+  },
+  {
+   "rawRow": 6103,
+   "keptRow": 6102,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P04589",
+   "date": "2024-12-10",
+   "site": "Mt. Isarog Watershed",
+   "region": "Bicol",
+   "species": "Mahogany",
+   "planted": 646
+  },
+  {
+   "rawRow": 6260,
+   "keptRow": 6259,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P05418",
+   "date": "2025-02-06",
+   "site": "Leyte Upland Watershed",
+   "region": "Eastern Visayas",
+   "species": "Falcata",
+   "planted": 154
+  },
+  {
+   "rawRow": 6611,
+   "keptRow": 6610,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P06181",
+   "date": "2025-04-02",
+   "site": "Mt. Kitanglad Buffer Zone",
+   "region": "Northern Mindanao",
+   "species": "Narra",
+   "planted": 337
+  },
+  {
+   "rawRow": 6839,
+   "keptRow": 6838,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P04621",
+   "date": "2025-04-25",
+   "site": "Mt. Kitanglad Buffer Zone",
+   "region": "Northern Mindanao",
+   "species": "White Lauan",
+   "planted": 185
+  },
+  {
+   "rawRow": 7043,
+   "keptRow": 7042,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P04628",
+   "date": "2025-05-22",
+   "site": "Bukidnon Agroforest",
+   "region": "Northern Mindanao",
+   "species": "White Lauan",
+   "planted": 993
+  },
+  {
+   "rawRow": 7084,
+   "keptRow": 7083,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P05690",
+   "date": "2025-05-26",
+   "site": "Samar Agroforest",
+   "region": "Eastern Visayas",
+   "species": "Mango",
+   "planted": 481
+  },
+  {
+   "rawRow": 7193,
+   "keptRow": 7192,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P05461",
+   "date": "2025-06-10",
+   "site": "Sorsogon Bay Mangroves",
+   "region": "Bicol",
+   "species": "Pagatpat",
+   "planted": 206
+  },
+  {
+   "rawRow": 7397,
+   "keptRow": 7396,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P08281",
+   "date": "2025-07-06",
+   "site": "Pagsanjan Riverbank",
+   "region": "CALABARZON",
+   "species": "Narra",
+   "planted": 1349
+  },
+  {
+   "rawRow": 7886,
+   "keptRow": 7885,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P01106",
+   "date": "2025-08-24",
+   "site": "Calatagan Mangroves",
+   "region": "CALABARZON",
+   "species": "Api-api",
+   "planted": 1344
+  },
+  {
+   "rawRow": 8126,
+   "keptRow": 8125,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P07970",
+   "date": "2025-09-23",
+   "site": "Panguil Bay Mangroves",
+   "region": "Northern Mindanao",
+   "species": "Api-api",
+   "planted": 341
+  },
+  {
+   "rawRow": 8144,
+   "keptRow": 8143,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P02440",
+   "date": "2025-09-25",
+   "site": "Bukidnon Agroforest",
+   "region": "Northern Mindanao",
+   "species": "Molave",
+   "planted": 308
+  },
+  {
+   "rawRow": 8180,
+   "keptRow": 8179,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P05329",
+   "date": "2025-09-28",
+   "site": "Samar Agroforest",
+   "region": "Eastern Visayas",
+   "species": "Cacao",
+   "planted": 353
+  },
+  {
+   "rawRow": 8240,
+   "keptRow": 8239,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P01799",
+   "date": "2025-10-08",
+   "site": "Cagayan River Bank",
+   "region": "Northern Mindanao",
+   "species": "White Lauan",
+   "planted": 970
+  },
+  {
+   "rawRow": 8249,
+   "keptRow": 8248,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P00046",
+   "date": "2025-10-09",
+   "site": "Panguil Bay Mangroves",
+   "region": "Northern Mindanao",
+   "species": "Api-api",
+   "planted": 758
+  },
+  {
+   "rawRow": 8409,
+   "keptRow": 8408,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P02021",
+   "date": "2025-11-13",
+   "site": "Albay Agroforest",
+   "region": "Bicol",
+   "species": "Mango",
+   "planted": 918
+  },
+  {
+   "rawRow": 8416,
+   "keptRow": 8415,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P08310",
+   "date": "2025-11-15",
+   "site": "Mt. Banahaw Foothills",
+   "region": "CALABARZON",
+   "species": "Yakal",
+   "planted": 439
+  },
+  {
+   "rawRow": 8487,
+   "keptRow": 8486,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P05628",
+   "date": "2025-12-10",
+   "site": "Panguil Bay Mangroves",
+   "region": "Northern Mindanao",
+   "species": "Api-api",
+   "planted": 511
+  },
+  {
+   "rawRow": 8492,
+   "keptRow": 8491,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P08488",
+   "date": "2025-12-10",
+   "site": "Agusan Marsh Fringe",
+   "region": "Caraga",
+   "species": "Kawayan Tinik",
+   "planted": 486
+  },
+  {
+   "rawRow": 8504,
+   "keptRow": 8503,
+   "rule": "R1",
+   "reason": "Exact duplicate of an earlier row",
+   "plantingId": "P07102",
+   "date": "2025-12-14",
+   "site": "Mt. Kitanglad Buffer Zone",
+   "region": "Northern Mindanao",
+   "species": "Molave",
+   "planted": 372
+  }
+ ],
+ "fixed": [
+  {
+   "plantingId": "P00355",
+   "rawRow": 113,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P01040",
+   "rawRow": 218,
+   "column": "Species Group",
+   "oldValue": "Native",
+   "newValue": "Native Hardwood",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P01880",
+   "rawRow": 219,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P01353",
+   "rawRow": 254,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P05030",
+   "rawRow": 380,
+   "column": "Species Group",
+   "oldValue": "FRUIT TREE",
+   "newValue": "Fruit Tree",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P05756",
+   "rawRow": 443,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P01639",
+   "rawRow": 515,
+   "column": "Species Group",
+   "oldValue": "Native",
+   "newValue": "Native Hardwood",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P00706",
+   "rawRow": 550,
+   "column": "Species Group",
+   "oldValue": "Exotic",
+   "newValue": "Exotic Fast-growing",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P00532",
+   "rawRow": 656,
+   "column": "Species Group",
+   "oldValue": "Native Hardwood ",
+   "newValue": "Native Hardwood",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P03288",
+   "rawRow": 693,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P02758",
+   "rawRow": 781,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04260",
+   "rawRow": 796,
+   "column": "Species Group",
+   "oldValue": "EXOTIC FAST-GROWING",
+   "newValue": "Exotic Fast-growing",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06887",
+   "rawRow": 811,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P01604",
+   "rawRow": 872,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06000",
+   "rawRow": 929,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P07118",
+   "rawRow": 956,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P03881",
+   "rawRow": 981,
+   "column": "Species Group",
+   "oldValue": "Bamboos",
+   "newValue": "Bamboo",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P04300",
+   "rawRow": 982,
+   "column": "Species Group",
+   "oldValue": "EXOTIC FAST-GROWING",
+   "newValue": "Exotic Fast-growing",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P04780",
+   "rawRow": 993,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P00164",
+   "rawRow": 997,
+   "column": "Species Group",
+   "oldValue": "Fruit",
+   "newValue": "Fruit Tree",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P00206",
+   "rawRow": 1063,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P00677",
+   "rawRow": 1064,
+   "column": "Species Group",
+   "oldValue": "Bamboo ",
+   "newValue": "Bamboo",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P00197",
+   "rawRow": 1147,
+   "column": "Species Group",
+   "oldValue": "Exotic Fast-growing ",
+   "newValue": "Exotic Fast-growing",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P04938",
+   "rawRow": 1159,
+   "column": "Species Group",
+   "oldValue": "fruit tree",
+   "newValue": "Fruit Tree",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P01676",
+   "rawRow": 1172,
+   "column": "Species Group",
+   "oldValue": "Bamboo ",
+   "newValue": "Bamboo",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P04650",
+   "rawRow": 1264,
+   "column": "Species Group",
+   "oldValue": "Mangroves",
+   "newValue": "Mangrove",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P07468",
+   "rawRow": 1311,
+   "column": "Species Group",
+   "oldValue": "NATIVE HARDWOOD",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P04206",
+   "rawRow": 1351,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P01452",
+   "rawRow": 1370,
+   "column": "Species Group",
+   "oldValue": "MANGROVE",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P05126",
+   "rawRow": 1388,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P03929",
+   "rawRow": 1417,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04053",
+   "rawRow": 1418,
+   "column": "Species Group",
+   "oldValue": "exotic fast-growing",
+   "newValue": "Exotic Fast-growing",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P02915",
+   "rawRow": 1426,
+   "column": "Species Group",
+   "oldValue": "Native",
+   "newValue": "Native Hardwood",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P04389",
+   "rawRow": 1454,
+   "column": "Species Group",
+   "oldValue": "Native Hardwood ",
+   "newValue": "Native Hardwood",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P05709",
+   "rawRow": 1462,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P08312",
+   "rawRow": 1492,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P02545",
+   "rawRow": 1495,
+   "column": "Species Group",
+   "oldValue": "fruit tree",
+   "newValue": "Fruit Tree",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P05773",
+   "rawRow": 1513,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04472",
+   "rawRow": 1693,
+   "column": "Species Group",
+   "oldValue": "Mangrove ",
+   "newValue": "Mangrove",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P05550",
+   "rawRow": 1976,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04273",
+   "rawRow": 1987,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P05637",
+   "rawRow": 2009,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P07265",
+   "rawRow": 2011,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06677",
+   "rawRow": 2076,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P08294",
+   "rawRow": 2091,
+   "column": "Species Group",
+   "oldValue": "Native",
+   "newValue": "Native Hardwood",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06852",
+   "rawRow": 2117,
+   "column": "Species Group",
+   "oldValue": "MANGROVE",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06429",
+   "rawRow": 2166,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P08450",
+   "rawRow": 2234,
+   "column": "Species Group",
+   "oldValue": "Native Hardwood ",
+   "newValue": "Native Hardwood",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P05256",
+   "rawRow": 2268,
+   "column": "Species Group",
+   "oldValue": "NATIVE HARDWOOD",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P02142",
+   "rawRow": 2272,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P02854",
+   "rawRow": 2360,
+   "column": "Species Group",
+   "oldValue": "Mangrove ",
+   "newValue": "Mangrove",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P06357",
+   "rawRow": 2371,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04510",
+   "rawRow": 2378,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P01451",
+   "rawRow": 2384,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P02810",
+   "rawRow": 2392,
+   "column": "Species Group",
+   "oldValue": "Fruit",
+   "newValue": "Fruit Tree",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P07159",
+   "rawRow": 2568,
+   "column": "Species Group",
+   "oldValue": "bamboo",
+   "newValue": "Bamboo",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P02982",
+   "rawRow": 2608,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P03250",
+   "rawRow": 2665,
+   "column": "Species Group",
+   "oldValue": "EXOTIC FAST-GROWING",
+   "newValue": "Exotic Fast-growing",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06087",
+   "rawRow": 2705,
+   "column": "Species Group",
+   "oldValue": "BAMBOO",
+   "newValue": "Bamboo",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P05063",
+   "rawRow": 2719,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P05253",
+   "rawRow": 2804,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P01519",
+   "rawRow": 2992,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P05696",
+   "rawRow": 3057,
+   "column": "Species Group",
+   "oldValue": "Exotic",
+   "newValue": "Exotic Fast-growing",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P08026",
+   "rawRow": 3077,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P01838",
+   "rawRow": 3082,
+   "column": "Species Group",
+   "oldValue": "native hardwood",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P07064",
+   "rawRow": 3088,
+   "column": "Species Group",
+   "oldValue": "bamboo",
+   "newValue": "Bamboo",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06265",
+   "rawRow": 3093,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P04446",
+   "rawRow": 3102,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P05525",
+   "rawRow": 3119,
+   "column": "Species Group",
+   "oldValue": "Bamboos",
+   "newValue": "Bamboo",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06130",
+   "rawRow": 3187,
+   "column": "Species Group",
+   "oldValue": "Mangroves",
+   "newValue": "Mangrove",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P08464",
+   "rawRow": 3246,
+   "column": "Species Group",
+   "oldValue": "Native Hardwood ",
+   "newValue": "Native Hardwood",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P00385",
+   "rawRow": 3268,
+   "column": "Species Group",
+   "oldValue": "Fruit Tree ",
+   "newValue": "Fruit Tree",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P08141",
+   "rawRow": 3402,
+   "column": "Species Group",
+   "oldValue": "Fruit Tree ",
+   "newValue": "Fruit Tree",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P05796",
+   "rawRow": 3420,
+   "column": "Species Group",
+   "oldValue": "native hardwood",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P04322",
+   "rawRow": 3541,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P02363",
+   "rawRow": 3580,
+   "column": "Species Group",
+   "oldValue": "Fruit Tree ",
+   "newValue": "Fruit Tree",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P01386",
+   "rawRow": 3587,
+   "column": "Species Group",
+   "oldValue": "bamboo",
+   "newValue": "Bamboo",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P01761",
+   "rawRow": 3707,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P05701",
+   "rawRow": 3750,
+   "column": "Species Group",
+   "oldValue": "Native",
+   "newValue": "Native Hardwood",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P03833",
+   "rawRow": 3796,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04418",
+   "rawRow": 3811,
+   "column": "Species Group",
+   "oldValue": "EXOTIC FAST-GROWING",
+   "newValue": "Exotic Fast-growing",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P04649",
+   "rawRow": 3854,
+   "column": "Species Group",
+   "oldValue": "Mangroves",
+   "newValue": "Mangrove",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P04451",
+   "rawRow": 3890,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P02046",
+   "rawRow": 3936,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04562",
+   "rawRow": 3946,
+   "column": "Species Group",
+   "oldValue": "Mangrove ",
+   "newValue": "Mangrove",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P04286",
+   "rawRow": 3953,
+   "column": "Species Group",
+   "oldValue": "NATIVE HARDWOOD",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P02512",
+   "rawRow": 3965,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P00620",
+   "rawRow": 3979,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P07520",
+   "rawRow": 4054,
+   "column": "Species Group",
+   "oldValue": "Fruit Tree ",
+   "newValue": "Fruit Tree",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P05943",
+   "rawRow": 4121,
+   "column": "Species Group",
+   "oldValue": "EXOTIC FAST-GROWING",
+   "newValue": "Exotic Fast-growing",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P02601",
+   "rawRow": 4131,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P07369",
+   "rawRow": 4161,
+   "column": "Species Group",
+   "oldValue": "EXOTIC FAST-GROWING",
+   "newValue": "Exotic Fast-growing",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P02007",
+   "rawRow": 4178,
+   "column": "Species Group",
+   "oldValue": "NATIVE HARDWOOD",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P03111",
+   "rawRow": 4239,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P06576",
+   "rawRow": 4250,
+   "column": "Species Group",
+   "oldValue": "Native Hardwood ",
+   "newValue": "Native Hardwood",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P01844",
+   "rawRow": 4275,
+   "column": "Species Group",
+   "oldValue": "native hardwood",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P02816",
+   "rawRow": 4299,
+   "column": "Species Group",
+   "oldValue": "Fruit",
+   "newValue": "Fruit Tree",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P07027",
+   "rawRow": 4312,
+   "column": "Species Group",
+   "oldValue": "MANGROVE",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P04248",
+   "rawRow": 4358,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P05854",
+   "rawRow": 4425,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P06503",
+   "rawRow": 4475,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P06531",
+   "rawRow": 4484,
+   "column": "Species Group",
+   "oldValue": "Mangroves",
+   "newValue": "Mangrove",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P00966",
+   "rawRow": 4522,
+   "column": "Species Group",
+   "oldValue": "MANGROVE",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P01184",
+   "rawRow": 4523,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P07837",
+   "rawRow": 4581,
+   "column": "Species Group",
+   "oldValue": "Mangroves",
+   "newValue": "Mangrove",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P08063",
+   "rawRow": 4652,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P03747",
+   "rawRow": 4677,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P07759",
+   "rawRow": 4714,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P00636",
+   "rawRow": 4753,
+   "column": "Species Group",
+   "oldValue": "BAMBOO",
+   "newValue": "Bamboo",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P00166",
+   "rawRow": 4780,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P08195",
+   "rawRow": 4791,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P07427",
+   "rawRow": 4841,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04935",
+   "rawRow": 4895,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P07262",
+   "rawRow": 4929,
+   "column": "Species Group",
+   "oldValue": "Mangrove ",
+   "newValue": "Mangrove",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P01243",
+   "rawRow": 4957,
+   "column": "Species Group",
+   "oldValue": "native hardwood",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P08085",
+   "rawRow": 4974,
+   "column": "Species Group",
+   "oldValue": "BAMBOO",
+   "newValue": "Bamboo",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P00923",
+   "rawRow": 5001,
+   "column": "Species Group",
+   "oldValue": "Native",
+   "newValue": "Native Hardwood",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P02625",
+   "rawRow": 5023,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P03825",
+   "rawRow": 5113,
+   "column": "Species Group",
+   "oldValue": "fruit tree",
+   "newValue": "Fruit Tree",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P01680",
+   "rawRow": 5169,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04616",
+   "rawRow": 5171,
+   "column": "Species Group",
+   "oldValue": "fruit tree",
+   "newValue": "Fruit Tree",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P05446",
+   "rawRow": 5195,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P01337",
+   "rawRow": 5203,
+   "column": "Species Group",
+   "oldValue": "Fruit",
+   "newValue": "Fruit Tree",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P08033",
+   "rawRow": 5213,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P01407",
+   "rawRow": 5218,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04956",
+   "rawRow": 5262,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P02793",
+   "rawRow": 5296,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P02453",
+   "rawRow": 5309,
+   "column": "Species Group",
+   "oldValue": "Native Hardwood ",
+   "newValue": "Native Hardwood",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P05506",
+   "rawRow": 5315,
+   "column": "Species Group",
+   "oldValue": "MANGROVE",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P05007",
+   "rawRow": 5321,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P01346",
+   "rawRow": 5347,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P05887",
+   "rawRow": 5355,
+   "column": "Species Group",
+   "oldValue": "Fruit",
+   "newValue": "Fruit Tree",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06891",
+   "rawRow": 5367,
+   "column": "Species Group",
+   "oldValue": "Native Hardwood ",
+   "newValue": "Native Hardwood",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P08153",
+   "rawRow": 5391,
+   "column": "Species Group",
+   "oldValue": "Native Hardwood ",
+   "newValue": "Native Hardwood",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P01863",
+   "rawRow": 5395,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P05605",
+   "rawRow": 5420,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P00796",
+   "rawRow": 5478,
+   "column": "Species Group",
+   "oldValue": "Native Hardwood ",
+   "newValue": "Native Hardwood",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P02461",
+   "rawRow": 5520,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P02189",
+   "rawRow": 5645,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P03110",
+   "rawRow": 5646,
+   "column": "Species Group",
+   "oldValue": "native hardwood",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06753",
+   "rawRow": 5658,
+   "column": "Species Group",
+   "oldValue": "MANGROVE",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P05645",
+   "rawRow": 5666,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P01102",
+   "rawRow": 5679,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P06565",
+   "rawRow": 5697,
+   "column": "Species Group",
+   "oldValue": "NATIVE HARDWOOD",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P01849",
+   "rawRow": 5794,
+   "column": "Species Group",
+   "oldValue": "MANGROVE",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06379",
+   "rawRow": 5904,
+   "column": "Species Group",
+   "oldValue": "Bamboos",
+   "newValue": "Bamboo",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P01271",
+   "rawRow": 5907,
+   "column": "Species Group",
+   "oldValue": "MANGROVE",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P05401",
+   "rawRow": 5977,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04883",
+   "rawRow": 5981,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P00427",
+   "rawRow": 5993,
+   "column": "Species Group",
+   "oldValue": "fruit tree",
+   "newValue": "Fruit Tree",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P03421",
+   "rawRow": 5998,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P03225",
+   "rawRow": 6012,
+   "column": "Species Group",
+   "oldValue": "Bamboo ",
+   "newValue": "Bamboo",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P00214",
+   "rawRow": 6035,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P02688",
+   "rawRow": 6101,
+   "column": "Species Group",
+   "oldValue": "Native Hardwood ",
+   "newValue": "Native Hardwood",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P01148",
+   "rawRow": 6148,
+   "column": "Species Group",
+   "oldValue": "native hardwood",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P02016",
+   "rawRow": 6279,
+   "column": "Species Group",
+   "oldValue": "native hardwood",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P05715",
+   "rawRow": 6292,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06785",
+   "rawRow": 6324,
+   "column": "Species Group",
+   "oldValue": "Mangrove ",
+   "newValue": "Mangrove",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P05107",
+   "rawRow": 6413,
+   "column": "Species Group",
+   "oldValue": "native hardwood",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P01652",
+   "rawRow": 6428,
+   "column": "Species Group",
+   "oldValue": "FRUIT TREE",
+   "newValue": "Fruit Tree",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06844",
+   "rawRow": 6647,
+   "column": "Species Group",
+   "oldValue": "Native",
+   "newValue": "Native Hardwood",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06844",
+   "rawRow": 6647,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04490",
+   "rawRow": 6663,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P08423",
+   "rawRow": 6717,
+   "column": "Species Group",
+   "oldValue": "Native",
+   "newValue": "Native Hardwood",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P07348",
+   "rawRow": 6746,
+   "column": "Species Group",
+   "oldValue": "MANGROVE",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P04117",
+   "rawRow": 6798,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P06700",
+   "rawRow": 6843,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P06431",
+   "rawRow": 6878,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04379",
+   "rawRow": 6967,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P03335",
+   "rawRow": 6978,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P05547",
+   "rawRow": 6988,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04457",
+   "rawRow": 7017,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P08452",
+   "rawRow": 7033,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P01809",
+   "rawRow": 7052,
+   "column": "Species Group",
+   "oldValue": "Native Hardwood ",
+   "newValue": "Native Hardwood",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P01809",
+   "rawRow": 7052,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04059",
+   "rawRow": 7072,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P06446",
+   "rawRow": 7109,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P05154",
+   "rawRow": 7160,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P05461",
+   "rawRow": 7192,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P03965",
+   "rawRow": 7234,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P07070",
+   "rawRow": 7235,
+   "column": "Species Group",
+   "oldValue": "Mangrove ",
+   "newValue": "Mangrove",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P03218",
+   "rawRow": 7242,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P07918",
+   "rawRow": 7247,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P01094",
+   "rawRow": 7296,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P06300",
+   "rawRow": 7315,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P08390",
+   "rawRow": 7339,
+   "column": "Species Group",
+   "oldValue": "Bamboos",
+   "newValue": "Bamboo",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P01862",
+   "rawRow": 7341,
+   "column": "Species Group",
+   "oldValue": "MANGROVE",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P04874",
+   "rawRow": 7364,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P01694",
+   "rawRow": 7495,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04249",
+   "rawRow": 7537,
+   "column": "Species Group",
+   "oldValue": "Mangrove ",
+   "newValue": "Mangrove",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P05357",
+   "rawRow": 7570,
+   "column": "Species Group",
+   "oldValue": "Native Hardwood ",
+   "newValue": "Native Hardwood",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P02573",
+   "rawRow": 7610,
+   "column": "Species Group",
+   "oldValue": "bamboo",
+   "newValue": "Bamboo",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P08030",
+   "rawRow": 7667,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P03456",
+   "rawRow": 7692,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04016",
+   "rawRow": 7751,
+   "column": "Species Group",
+   "oldValue": "NATIVE HARDWOOD",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P04367",
+   "rawRow": 7764,
+   "column": "Species Group",
+   "oldValue": "Fruit Tree ",
+   "newValue": "Fruit Tree",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P06603",
+   "rawRow": 7804,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P07311",
+   "rawRow": 7870,
+   "column": "Species Group",
+   "oldValue": "native hardwood",
+   "newValue": "Native Hardwood",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P02535",
+   "rawRow": 7902,
+   "column": "Species Group",
+   "oldValue": "fruit tree",
+   "newValue": "Fruit Tree",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P06692",
+   "rawRow": 7918,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P04747",
+   "rawRow": 7985,
+   "column": "Species Group",
+   "oldValue": "BAMBOO",
+   "newValue": "Bamboo",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P01903",
+   "rawRow": 8038,
+   "column": "Species Group",
+   "oldValue": "Mangroves",
+   "newValue": "Mangrove",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P03525",
+   "rawRow": 8041,
+   "column": "Species Group",
+   "oldValue": "mangrove",
+   "newValue": "Mangrove",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P08342",
+   "rawRow": 8047,
+   "column": "Species Group",
+   "oldValue": "Bamboos",
+   "newValue": "Bamboo",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P00170",
+   "rawRow": 8152,
+   "column": "Species Group",
+   "oldValue": "Bamboo ",
+   "newValue": "Bamboo",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P07812",
+   "rawRow": 8218,
+   "column": "Species Group",
+   "oldValue": "Bamboo ",
+   "newValue": "Bamboo",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P03617",
+   "rawRow": 8279,
+   "column": "Species Group",
+   "oldValue": "Mangrove ",
+   "newValue": "Mangrove",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P01214",
+   "rawRow": 8308,
+   "column": "Species Group",
+   "oldValue": "Fruit",
+   "newValue": "Fruit Tree",
+   "problem": "Shortened or plural name",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P08150",
+   "rawRow": 8330,
+   "column": "Funding Partner Type",
+   "oldValue": "(blank)",
+   "newValue": "Unknown",
+   "problem": "Blank value",
+   "rule": "R4"
+  },
+  {
+   "plantingId": "P00181",
+   "rawRow": 8377,
+   "column": "Species Group",
+   "oldValue": "BAMBOO",
+   "newValue": "Bamboo",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  },
+  {
+   "plantingId": "P05213",
+   "rawRow": 8440,
+   "column": "Species Group",
+   "oldValue": "Fruit Tree ",
+   "newValue": "Fruit Tree",
+   "problem": "Extra space",
+   "rule": "R2, R3"
+  },
+  {
+   "plantingId": "P04762",
+   "rawRow": 8521,
+   "column": "Species Group",
+   "oldValue": "bamboo",
+   "newValue": "Bamboo",
+   "problem": "Wrong capitalization",
+   "rule": "R3"
+  }
+ ],
+ "exceptions": []
+}
