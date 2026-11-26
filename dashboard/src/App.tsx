@@ -70,7 +70,6 @@ function App() {
               group={group('practices')}
               ctx={ctx}
               icon="sun"
-              tone="risk"
               caption="planted in the dry season (Mar–May)"
               onOpen={() => setOpenKpi('practices')}
             />

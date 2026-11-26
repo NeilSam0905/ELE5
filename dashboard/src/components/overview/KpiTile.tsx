@@ -9,14 +9,12 @@ export default function KpiTile({
   group,
   ctx,
   icon,
-  tone = 'accent',
   caption,
   onOpen,
 }: {
   group: KpiGroup;
   ctx: KpiContext;
   icon: IconName;
-  tone?: 'accent' | 'risk';
   caption: ReactNode;
   onOpen: () => void;
 }) {
@@ -32,7 +30,7 @@ export default function KpiTile({
     <article className="card kpi-tile is-clickable" onClick={onOpen}>
       <header className="card-head">
         <h2 className="card-name">
-          <IconBadge name={icon} tone={tone} />
+          <IconBadge name={icon} />
           {group.title}
         </h2>
         <DetailsButton title={group.title} onOpen={onOpen} />
@@ -45,12 +43,7 @@ export default function KpiTile({
       <p className="kpi-caption">{caption}</p>
 
       {points.length > 1 && (
-        <YearTrend
-          label={p.label}
-          fmt={p.fmt}
-          points={points}
-          tone={delta?.tone === 'bad' ? 'lost' : 'accent'}
-        />
+        <YearTrend label={p.label} fmt={p.fmt} points={points} />
       )}
     </article>
   );

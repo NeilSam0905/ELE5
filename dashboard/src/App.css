@@ -67,16 +67,24 @@
 
 /* ---------- Header ---------- */
 
+/* Full-width bar: pull out past the page padding on the top and sides. The side padding
+   (12px page + 16px card) lines the brand and filters up with the card contents below. */
 .topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
-  border-radius: 12px;
+  margin: -12px -12px 0;
+  padding: 10px 28px;
   background: var(--header-bg);
   color: var(--header-text);
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    padding: 10px 16px;
+  }
 }
 
 .topbar :focus-visible {
@@ -599,6 +607,18 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.12s;
+}
+
+/* End points: anchor the tip inward so it never pokes past the card or the screen edge */
+.trend-plot svg + .trend-pt .trend-tip {
+  left: -6px;
+  transform: none;
+}
+
+.trend-pt:last-child .trend-tip {
+  left: auto;
+  right: -6px;
+  transform: none;
 }
 
 .trend-pt:hover .trend-tip {
