@@ -242,12 +242,13 @@ export default function RecommendationList({
           <IconBadge name="checklist" />
           Recommended Actions
         </h2>
+        {recs.length > 0 && <span className="card-meta">{recs.length} actions · scroll for more</span>}
       </header>
 
       {recs.length === 0 ? (
         <p className="empty-note">No actions stand out for this selection.</p>
       ) : (
-        <div className="recs-scroll" tabIndex={0} aria-label="Recommended actions, scrollable">
+        <div className="recs-scroll" tabIndex={0} role="region" aria-label="Recommended actions, scrollable">
           <table className="recs-table">
             <thead>
               <tr>

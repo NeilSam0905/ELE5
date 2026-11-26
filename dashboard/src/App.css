@@ -2,40 +2,76 @@
    Layout: v3 "compact" board dashboard
    ========================================================================== */
 
+/* Side padding of the page; the full-width top bar uses it too, so they stay in step. */
 .page {
+  --page-x: 28px;
   min-height: 100vh;
-  padding: 12px;
+  padding: 12px var(--page-x) 40px;
+}
+
+@media (max-width: 600px) {
+  .page {
+    --page-x: 14px;
+  }
 }
 
 .page-inner {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 24px;
 }
 
+/* Sections sit well apart; cards inside a section stay closer together (proximity groups them). */
 .layout {
   display: flex;
   flex-direction: column;
+  gap: 32px;
+}
+
+.page-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Small uppercase label with a hairline running out to the right */
+.section-label {
+  display: flex;
+  align-items: center;
   gap: 12px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
 }
 
 .row-kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 
 .row-risks {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 
+/* The Cost card sets the row's height; the actions table scrolls within it (see .recs-scroll). */
 .row-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 16px;
 }
 
 .layout :focus-visible {
@@ -68,23 +104,17 @@
 /* ---------- Header ---------- */
 
 /* Full-width bar: pull out past the page padding on the top and sides. The side padding
-   (12px page + 16px card) lines the brand and filters up with the card contents below. */
+   (page padding + 16px card padding) lines the brand and filters up with the card contents below. */
 .topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: -12px -12px 0;
-  padding: 10px 28px;
+  margin: -12px calc(-1 * var(--page-x)) 0;
+  padding: 10px calc(var(--page-x) + 16px);
   background: var(--header-bg);
   color: var(--header-text);
-}
-
-@media (max-width: 600px) {
-  .topbar {
-    padding: 10px 16px;
-  }
 }
 
 .topbar :focus-visible {
@@ -711,16 +741,227 @@
   text-transform: none;
 }
 
+/* Tile shows label → what's happening → figure; clicking it opens the detail modal */
+.risk-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.risk-tile.is-clickable {
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+
+.risk-tile.is-clickable:hover {
+  box-shadow: inset 0 0 0 1px var(--tile-ink);
+}
+
+.risk-tile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Risk detail modal ---------- */
+
+.risk-modal-scope {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.risk-modal-region {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.risk-lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.risk-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.risk-facts li {
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-sunk);
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+/* "Out of 10 seedlings" picture */
+.tree-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-sunk);
+}
+
+.tree-row {
+  display: grid;
+  grid-template-columns: 120px auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.tree-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tree-icons {
+  display: flex;
+  gap: 4px;
+}
+
+.tree {
+  width: 18px;
+  height: 24px;
+}
+
+.tree.is-alive circle,
+.tree.is-alive rect {
+  fill: var(--accent);
+}
+
+.tree.is-dead circle {
+  fill: none;
+  stroke: var(--lost);
+  stroke-width: 1.6;
+}
+
+.tree.is-dead rect {
+  fill: var(--lost);
+}
+
+.tree-value {
+  font-size: 13px;
+  color: var(--text-2);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tree-legend {
+  display: flex;
+  gap: 16px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.tree-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tree-legend .tree {
+  width: 10px;
+  height: 14px;
+}
+
+/* Ranked horizontal bars, the picked row highlighted */
+.rk-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rk-row {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.rk-row.is-picked {
+  background: var(--accent-wash);
+  font-weight: 700;
+}
+
+.rk-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rk-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.rk-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--bar-neutral);
+}
+
+.rk-row.is-picked .rk-fill {
+  background: var(--accent);
+}
+
+.rk-fill.is-neg,
+.rk-row.is-picked .rk-fill.is-neg {
+  background: var(--lost);
+}
+
+.rk-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.risk-tile-headline {
+  margin-top: 1px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.risk-tile-figure {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
 .risk-tile-value {
   font-size: 24px;
   font-weight: 800;
   line-height: 1.2;
   color: var(--tile-ink);
+  white-space: nowrap;
 }
 
-.risk-tile-body {
+.risk-tile-note {
+  font-size: 12px;
   color: var(--tile-body);
 }
+
 
 /* ---------- Causes of death ---------- */
 
@@ -864,14 +1105,24 @@
   flex: 2 1 600px;
 }
 
-/* Height 0 + flex-grow: the table never makes the row taller than the Cost card;
-   it fills the space it is given and scrolls. min-height keeps it usable when wrapped. */
+/* Height 0 + flex-grow: the table never makes the row taller than the Cost card beside it;
+   it fills that height and scrolls (the header says how many actions there are). */
 .recs-scroll {
   flex: 1 1 0;
   height: 0;
-  min-height: 240px;
+  min-height: 170px;
   overflow: auto;
   border-radius: 6px;
+}
+
+/* Once the row wraps (Cost 340px + actions 600px + gap + page padding ≈ 1012px) and the table
+   sits on its own line, show it at full length instead. */
+@media (max-width: 1024px) {
+  .recs-scroll {
+    flex: none;
+    height: auto;
+    overflow-y: visible;
+  }
 }
 
 .recs-table {

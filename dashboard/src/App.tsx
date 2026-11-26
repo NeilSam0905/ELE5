@@ -50,40 +50,55 @@ function App() {
         </header>
 
         <main className="layout">
-          <div className="row row-kpis">
-            <SurvivalCard ctx={ctx} onOpen={() => setOpenKpi('survival')} />
-            <KpiTile
-              group={group('scale')}
-              ctx={ctx}
-              icon="sprout"
-              caption={<>seedlings planted · {fmtInt(ctx.m.hectaresCovered)} ha</>}
-              onOpen={() => setOpenKpi('scale')}
-            />
-            <KpiTile
-              group={group('cost')}
-              ctx={ctx}
-              icon="coins"
-              caption="per surviving tree"
-              onOpen={() => setOpenKpi('cost')}
-            />
-            <KpiTile
-              group={group('practices')}
-              ctx={ctx}
-              icon="sun"
-              caption="planted in the dry season (Mar–May)"
-              onOpen={() => setOpenKpi('practices')}
-            />
-          </div>
+          <section className="page-section" aria-labelledby="sec-overview">
+            <h2 className="section-label" id="sec-overview">
+              Overview
+            </h2>
+            <div className="row row-kpis">
+              <SurvivalCard ctx={ctx} onOpen={() => setOpenKpi('survival')} />
+              <KpiTile
+                group={group('scale')}
+                ctx={ctx}
+                icon="sprout"
+                caption={<>seedlings planted · {fmtInt(ctx.m.hectaresCovered)} ha</>}
+                onOpen={() => setOpenKpi('scale')}
+              />
+              <KpiTile
+                group={group('cost')}
+                ctx={ctx}
+                icon="coins"
+                caption="per surviving tree"
+                onOpen={() => setOpenKpi('cost')}
+              />
+              <KpiTile
+                group={group('practices')}
+                ctx={ctx}
+                icon="sun"
+                caption="planted in the dry season (Mar–May)"
+                onOpen={() => setOpenKpi('practices')}
+              />
+            </div>
+          </section>
 
-          <div className="row row-risks">
-            <MainRisks rows={ALL_ROWS} ctx={ctx} />
-            <CausesCard rows={ALL_ROWS} ctx={ctx} />
-          </div>
+          <section className="page-section" aria-labelledby="sec-risks">
+            <h2 className="section-label" id="sec-risks">
+              Risks
+            </h2>
+            <div className="row row-risks">
+              <MainRisks rows={ALL_ROWS} ctx={ctx} />
+              <CausesCard rows={ALL_ROWS} ctx={ctx} />
+            </div>
+          </section>
 
-          <div className="row row-actions">
-            <CostCard ctx={ctx} />
-            <RecommendationList rows={ALL_ROWS} ctx={ctx} onOpenKpi={setOpenKpi} />
-          </div>
+          <section className="page-section" aria-labelledby="sec-next">
+            <h2 className="section-label" id="sec-next">
+              Costs &amp; Recommendations
+            </h2>
+            <div className="row row-actions">
+              <CostCard ctx={ctx} />
+              <RecommendationList rows={ALL_ROWS} ctx={ctx} onOpenKpi={setOpenKpi} />
+            </div>
+          </section>
 
           <DataNotesPanel />
         </main>
