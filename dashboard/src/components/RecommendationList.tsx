@@ -4,6 +4,7 @@ import { applyFilters, computeMetrics, groupBy } from '../lib/metrics';
 import { AUDIT_COVERAGE_FLOOR, type KpiContext } from '../lib/kpi';
 import { causesFor, lacksNursery, ordinal } from '../lib/insights';
 import { fmtInt, fmtPct, fmtPhp2 } from '../lib/format';
+import { IconBadge } from './Icon';
 
 const B = ({ children }: { children: ReactNode }) => <strong>{children}</strong>;
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
@@ -213,7 +214,7 @@ function jumpTo(e: MouseEvent<HTMLAnchorElement>, href: string) {
   if (!el) return;
   e.preventDefault();
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
   history.replaceState(null, '', href);
   el.classList.remove('is-flash');
   void el.offsetWidth; // restart the animation if the same card is clicked twice
@@ -235,46 +236,76 @@ export default function RecommendationList({
 }) {
   const recs = buildRecs(rows, ctx);
   return (
-    <ol className="rec-list">
-      {recs.map((r, i) => (
-        <li className="rec-card" key={r.key}>
-          <span className="rec-number" aria-hidden="true">
-            {i + 1}
-          </span>
-          <div className="rec-do">
-            <div className="rec-action">{r.action}</div>
-            {r.how && <div className="rec-how">{r.how}</div>}
-            <div className="rec-links">
-              <span>Based on</span>
-              {r.basedOn.map((b) =>
-                'kpi' in b ? (
-                  <button
-                    key={b.kpi}
-                    type="button"
-                    className="rec-link"
-                    aria-haspopup="dialog"
-                    onClick={() => onOpenKpi(b.kpi)}
-                  >
-                    {b.label} details
-                  </button>
-                ) : (
-                  <a key={b.href} href={b.href} className="rec-link" onClick={(e) => jumpTo(e, b.href)}>
-                    {b.label}
-                  </a>
-                )
-              )}
-            </div>
-          </div>
-          <div className="rec-why">
-            <div className="rec-why-label">Why</div>
-            <ul className="rec-reasons">
-              {r.reasons.map((reason, j) => (
-                <li key={j}>{reason}</li>
+    <section className="card recs-card" aria-labelledby="recs-title">
+      <header className="card-head">
+        <h2 className="card-name is-lg" id="recs-title">
+          <IconBadge name="checklist" />
+          Recommended Actions
+        </h2>
+      </header>
+
+      {recs.length === 0 ? (
+        <p className="empty-note">No actions stand out for this selection.</p>
+      ) : (
+        <div className="recs-scroll" tabIndex={0} aria-label="Recommended actions, scrollable">
+          <table className="recs-table">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Action</th>
+                <th scope="col">Key evidence</th>
+                <th scope="col">Based on</th>
+              </tr>
+            </thead>
+            <tbody>
+              {recs.map((r, i) => (
+                <tr key={r.key}>
+                  <td>
+                    <span className="rec-number">{i + 1}</span>
+                  </td>
+                  <td>
+                    <div className="rec-action">{r.action}</div>
+                    {r.how && <div className="rec-how">{r.how}</div>}
+                  </td>
+                  <td>
+                    <div className="rec-why">
+                      {r.reasons[0] ?? <span className="text-muted">See the linked card</span>}
+                    </div>
+                    {r.reasons.length > 1 && (
+                      <ul className="rec-more">
+                        {r.reasons.slice(1).map((reason, j) => (
+                          <li key={j}>{reason}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
+                  <td>
+                    <div className="rec-links">
+                      {r.basedOn.map((b) =>
+                        'kpi' in b ? (
+                          <button
+                            key={b.kpi}
+                            type="button"
+                            className="rec-link"
+                            aria-haspopup="dialog"
+                            onClick={() => onOpenKpi(b.kpi)}
+                          >
+                            {b.label} details
+                          </button>
+                        ) : (
+                          <a key={b.href} href={b.href} className="rec-link" onClick={(e) => jumpTo(e, b.href)}>
+                            {b.label}
+                          </a>
+                        )
+                      )}
+                    </div>
+                  </td>
+                </tr>
               ))}
-            </ul>
-          </div>
-        </li>
-      ))}
-    </ol>
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }

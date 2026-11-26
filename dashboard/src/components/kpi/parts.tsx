@@ -1,5 +1,4 @@
 import type { Delta, KpiContext } from '../../lib/kpi';
-import { fmtPct } from '../../lib/format';
 
 const ARROW = { up: '▲', down: '▼', flat: '▬' } as const;
 
@@ -36,77 +35,97 @@ export function DeltaText({
   );
 }
 
-/** A labelled ratio bar: the track is a lighter step of the fill's own hue. */
-export function MeterRow({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: number;
-  tone: 'accent' | 'bad' | 'warn';
-}) {
-  const clamped = Math.max(0, Math.min(1, value));
+/** "Details" link in a card header. Stops the click so the card's own handler doesn't fire twice. */
+export function DetailsButton({ title, onOpen }: { title: string; onOpen: () => void }) {
   return (
-    <div className="meter-row">
-      <div className="kpi-line">
-        <span className="kpi-line-label">{label}</span>
-        <span className="kpi-line-value">{fmtPct(value)}</span>
-      </div>
-      <div className={`meter is-${tone}`} aria-hidden="true">
-        <span style={{ width: `${clamped * 100}%` }} />
-      </div>
-    </div>
+    <button
+      type="button"
+      className="details-link"
+      aria-haspopup="dialog"
+      aria-label={`${title}: details`}
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpen();
+      }}
+    >
+      Details
+    </button>
   );
 }
 
-export interface MiniPoint {
+export interface YearPointValue {
   year: number;
   value: number | null;
 }
 
-/** Tiny per-year columns from a zero baseline; the latest final year is the accent. */
-export function MiniColumns({
+/**
+ * A small per-year trend line. The y-range is fitted to the values (with headroom) so the
+ * direction of change is easy to read; exact figures are in the hover tips and the headline.
+ * The latest year with a value is the highlighted point; years still waiting on audits are
+ * drawn as hollow dashed points with no line through them.
+ */
+export function YearTrend({
   points,
   fmt,
   label,
   tone = 'accent',
 }: {
-  points: MiniPoint[];
+  points: YearPointValue[];
   fmt: (v: number) => string;
   label: string;
-  /** Color of the highlighted latest column: brand green, or the "lost" orange for a decline. */
+  /** Line color: brand green, or the "lost" orange when the trend is bad. */
   tone?: 'accent' | 'lost';
 }) {
   const values = points.flatMap((p) => (p.value === null ? [] : [p.value]));
-  const max = Math.max(0, ...values);
-  const accentYear = [...points].reverse().find((p) => p.value !== null)?.year;
+  if (values.length === 0) return null;
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const span = hi - lo;
+  const pad = span * 0.35;
+  // All values equal (or a single point): draw them across the middle.
+  const yOf = (v: number) => (span === 0 ? 0.5 : 1 - (v - (lo - pad)) / (span + 2 * pad));
+  const xOf = (i: number) => (points.length === 1 ? 0.5 : i / (points.length - 1));
+
+  const coords = points.map((p, i) => ({
+    ...p,
+    x: xOf(i),
+    y: p.value === null ? null : yOf(p.value),
+  }));
+  const known = coords.filter((c) => c.y !== null);
+  const currentYear = known[known.length - 1]?.year;
+  const line = known.map((c) => `${c.x * 100},${(c.y as number) * 100}`).join(' ');
+  const area =
+    known.length > 1 ? `${line} ${known[known.length - 1].x * 100},100 ${known[0].x * 100},100` : '';
   const summary = points
     .map((p) => `${p.year}: ${p.value === null ? 'audits pending' : fmt(p.value)}`)
     .join(', ');
 
   return (
-    <div className="mini-cols" role="img" aria-label={`${label} per year. ${summary}`}>
-      {points.map((p) => (
-        <div className="mini-col" key={p.year}>
-          <div className="mini-col-plot">
-            {p.value === null ? (
-              <span className="mini-col-pending">pending</span>
-            ) : (
-              <span
-                className={`mini-col-bar ${p.year === accentYear ? `is-${tone}` : ''}`}
-                style={{ height: `${max > 0 ? Math.max((p.value / max) * 100, 3) : 0}%` }}
-              />
-            )}
-            <span className="mini-col-tip" aria-hidden="true">
-              <strong>{p.value === null ? 'Audits pending' : fmt(p.value)}</strong> {p.year}
+    <div className={`trend is-${tone}`} role="img" aria-label={`${label} per year. ${summary}`}>
+      <div className="trend-plot">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {area && <polygon className="trend-area" points={area} />}
+          <polyline className="trend-line" points={line} vectorEffect="non-scaling-stroke" />
+        </svg>
+        {coords.map((c) => (
+          <span
+            key={c.year}
+            className={`trend-pt ${c.y === null ? 'is-pending' : c.year === currentYear ? 'is-current' : ''}`}
+            style={{ left: `${c.x * 100}%`, top: `${(c.y ?? 0.5) * 100}%` }}
+          >
+            <span className="trend-tip" aria-hidden="true">
+              <strong>{c.value === null ? 'Audits pending' : fmt(c.value)}</strong> {c.year}
             </span>
-          </div>
-          <span className="mini-col-year" aria-hidden="true">
-            {p.year}
           </span>
-        </div>
-      ))}
+        ))}
+      </div>
+      <div className="trend-axis" aria-hidden="true">
+        {coords.map((c) => (
+          <span key={c.year} style={{ left: `${c.x * 100}%` }} className={c.y === null ? 'is-pending' : ''}>
+            {c.year}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

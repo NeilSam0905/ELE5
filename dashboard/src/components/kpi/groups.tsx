@@ -9,7 +9,6 @@ import {
 } from '../../lib/kpi';
 import { fmtCompact, fmtInt, fmtPct, fmtPhp2 } from '../../lib/format';
 import { axisCompact } from '../../lib/chartUtils';
-import { AuditMeter, CostSplit, DrySurvival } from './extras';
 
 /* ---------- Metric definitions ---------- */
 
@@ -159,7 +158,6 @@ export interface KpiGroup {
   regionGrowth?: boolean;
   /** Modal adds a by-ecosystem table (cost and survival). */
   ecosystems?: boolean;
-  CardExtra?: (props: { ctx: KpiContext }) => ReactNode;
   cardNote: (ctx: KpiContext) => ReactNode;
   /** Findings list; not shown in the modal for now, kept so it can be brought back. */
   takeaways: (ctx: KpiContext) => ReactNode[];
@@ -473,7 +471,6 @@ export const KPI_GROUPS: KpiGroup[] = [
     tableMetrics: [M.survival, M.surviving, M.audit],
     regionSort: 'desc',
     regionCaption: 'Sorted by survival rate, highest first.',
-    CardExtra: AuditMeter,
     cardNote: dieNote,
     takeaways: (ctx) =>
       compact([
@@ -494,7 +491,6 @@ export const KPI_GROUPS: KpiGroup[] = [
     regionSort: 'asc',
     regionCaption: 'Sorted by cost per surviving tree, cheapest first.',
     ecosystems: true,
-    CardExtra: CostSplit,
     cardNote: (ctx) =>
       ctx.filters.region === 'All'
         ? costRangeNote(ctx)
@@ -517,7 +513,6 @@ export const KPI_GROUPS: KpiGroup[] = [
     tableMetrics: [M.dryShare, M.volunteers],
     regionSort: 'asc',
     regionCaption: 'Sorted by dry-season share, lowest (safest) first.',
-    CardExtra: DrySurvival,
     cardNote: seasonGapNote,
     takeaways: (ctx) =>
       compact([

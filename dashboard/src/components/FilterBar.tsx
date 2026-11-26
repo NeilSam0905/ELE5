@@ -1,6 +1,10 @@
 import { REGIONS, YEARS } from '../lib/types';
 import type { Filters } from '../lib/metrics';
 
+/**
+ * Year-range + region pills. Used in the header and inside the KPI detail modal, which both
+ * share one filter state, so changing either updates the whole page.
+ */
 export default function FilterBar({
   filters,
   setFilters,
@@ -16,15 +20,13 @@ export default function FilterBar({
     setFilters({ ...filters, years: YEARS.filter((y) => y >= start && y <= end) });
   }
 
-  const isDefault =
-    filters.region === 'All' && filters.years.length === YEARS.length;
+  const isDefault = filters.region === 'All' && filters.years.length === YEARS.length;
 
   return (
     <div className="filter-bar">
-      <div className="filter-group">
+      <div className="filter-pill">
         <span className="filter-label">Years</span>
         <select
-          className="nav-select year-select"
           aria-label="From year"
           value={from}
           onChange={(e) => {
@@ -38,9 +40,10 @@ export default function FilterBar({
             </option>
           ))}
         </select>
-        <span className="filter-to">to</span>
+        <span className="filter-to" aria-hidden="true">
+          –
+        </span>
         <select
-          className="nav-select year-select"
           aria-label="To year"
           value={to}
           onChange={(e) => {
@@ -55,10 +58,9 @@ export default function FilterBar({
           ))}
         </select>
       </div>
-      <div className="filter-group">
+      <div className="filter-pill">
         <span className="filter-label">Region</span>
         <select
-          className="nav-select region-select"
           aria-label="Region"
           value={filters.region}
           onChange={(e) => setFilters({ ...filters, region: e.target.value })}
@@ -73,10 +75,11 @@ export default function FilterBar({
       </div>
       {!isDefault && (
         <button
+          type="button"
           className="filter-reset"
           onClick={() => setFilters({ years: [...YEARS], region: 'All' })}
         >
-          Reset filters
+          Reset
         </button>
       )}
     </div>

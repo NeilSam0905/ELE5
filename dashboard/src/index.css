@@ -1,109 +1,60 @@
+/*
+ * Theme tokens for the v3 "compact" redesign (light only). The older names (--surface-1, --kpi-accent, …)
+ * are kept as aliases because the KPI detail modal and its charts still use them.
+ */
 :root {
   color-scheme: light;
-  --surface-1: #fcfcfb;
-  --page: #f9f9f7;
-  --text-primary: #0b0b0b;
-  --text-secondary: #52514e;
-  --muted: #898781;
-  --gridline: #e1e0d9;
-  --baseline: #c3c2b7;
-  --border: rgba(11, 11, 11, 0.1);
-  --delta-good: #006300;
-  --delta-bad: #b8282a;
-  --good: #0ca30c;
-  --warning: #fab219;
-  --serious: #ec835a;
-  --critical: #d03b3b;
-  --critical-wash: rgba(208, 59, 59, 0.1);
-  --good-wash: rgba(12, 163, 12, 0.1);
-  --chip-active-bg: #2a78d6;
-  --nav-bg: linear-gradient(90deg, #1b5e34 0%, #2e7d46 100%);
-  --nav-accent: #8fd9a0;
-  --nav-text: #ffffff;
-  --nav-text-muted: #c6ecd0;
-  --nav-chip-border: rgba(255, 255, 255, 0.35);
-  --nav-select-bg: #ffffff;
-  --nav-select-text: #123d22;
-  --kpi-accent: #2e7d46;
-  --kpi-accent-wash: rgba(46, 125, 70, 0.08);
-  --kpi-deemph: #b9c4bb;
-  --lost: #ec835a;
-  --risk-growth: #a84a22;
-  --risk-growth-wash: rgba(236, 131, 90, 0.16);
-  --risk-data: #855700;
-  --risk-data-wash: rgba(250, 178, 25, 0.18);
-  --action: #5a4dc4;
-  --action-wash: rgba(90, 77, 196, 0.1);
+
+  --page: #eef0ec;
+  --surface: #ffffff;
+  --surface-sunk: #f4f6f2;
+  --track: #f0f2ee;
+  --divider: #eef0ec;
+  --border: #e1e4de;
+
+  --text: #18241c;
+  --text-2: #3d4a41;
+  --muted: #6b776f;
+  --faint: #8a948d;
+
+  --accent: #2e7d4f;
+  --accent-strong: #1f5c39;
+  --accent-wash: #e6f0e9;
+  --on-accent: #ffffff;
+  --lost: #e0704f;
+  --risk-text: #b4532f;
+  --risk-wash: #fbf1ec;
+  --risk-body: #5b5049;
+  --warn-text: #946a12;
+  --warn-wash: #fbf5e6;
+  --good-wash: #e6f0e9;
+  --bar-deemph: #d5dbd3;
+  --bar-neutral: #9aa79e;
+  --bar-slate: #7c8a80;
+  --icon-slate: #6b7a70;
+
+  --header-bg: #2e7d4f;
+  --header-text: #ffffff;
+  --header-muted: #d4e8da;
+  --header-pill: rgba(255, 255, 255, 0.1);
+  --header-pill-border: rgba(255, 255, 255, 0.25);
+
+  /* Aliases used by the modal, data tables and charts */
+  --surface-1: var(--surface);
+  --text-primary: var(--text);
+  --text-secondary: var(--text-2);
+  --baseline: #c9cfc7;
+  --gridline: var(--border);
+  --delta-good: var(--accent);
+  --delta-bad: var(--risk-text);
+  --critical-wash: var(--risk-wash);
+  --kpi-accent: var(--accent);
+  --kpi-accent-wash: var(--accent-wash);
+  --kpi-deemph: var(--bar-deemph);
+  --action: var(--accent);
+  --action-wash: rgba(46, 125, 79, 0.18);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme='light'])) {
-    color-scheme: dark;
-    --surface-1: #1a1a19;
-    --page: #0d0d0d;
-    --text-primary: #ffffff;
-    --text-secondary: #c3c2b7;
-    --muted: #9a988f;
-    --gridline: #2c2c2a;
-    --baseline: #383835;
-    --border: rgba(255, 255, 255, 0.1);
-    --delta-good: #0ca30c;
-    --delta-bad: #e66767;
-    --critical-wash: rgba(208, 59, 59, 0.18);
-    --good-wash: rgba(12, 163, 12, 0.16);
-    --chip-active-bg: #3987e5;
-    --nav-bg: linear-gradient(90deg, #0e2a18 0%, #164229 100%);
-    --nav-accent: #3f9e5a;
-    --nav-text: #f1fbf3;
-    --nav-text-muted: #9fd3ad;
-    --nav-chip-border: rgba(255, 255, 255, 0.22);
-    --nav-select-bg: #0b2414;
-    --nav-select-text: #e8f7ec;
-    --kpi-accent: #5cbf7a;
-    --kpi-accent-wash: rgba(92, 191, 122, 0.12);
-    --kpi-deemph: #46524a;
-    --lost: #d95926;
-    --risk-growth: #f0a07f;
-    --risk-growth-wash: rgba(217, 89, 38, 0.2);
-    --risk-data: #f5c04a;
-    --risk-data-wash: rgba(250, 178, 25, 0.16);
-    --action: #a49bf2;
-    --action-wash: rgba(144, 133, 233, 0.16);
-  }
-}
-
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --surface-1: #1a1a19;
-  --page: #0d0d0d;
-  --text-primary: #ffffff;
-  --text-secondary: #c3c2b7;
-  --muted: #9a988f;
-  --gridline: #2c2c2a;
-  --baseline: #383835;
-  --border: rgba(255, 255, 255, 0.1);
-  --delta-good: #0ca30c;
-  --delta-bad: #e66767;
-  --critical-wash: rgba(208, 59, 59, 0.18);
-  --good-wash: rgba(12, 163, 12, 0.16);
-  --nav-bg: linear-gradient(90deg, #0e2a18 0%, #164229 100%);
-  --nav-accent: #3f9e5a;
-  --nav-text: #f1fbf3;
-  --nav-text-muted: #9fd3ad;
-  --nav-chip-border: rgba(255, 255, 255, 0.22);
-  --nav-select-bg: #0b2414;
-  --nav-select-text: #e8f7ec;
-  --kpi-accent: #5cbf7a;
-  --kpi-accent-wash: rgba(92, 191, 122, 0.12);
-  --kpi-deemph: #46524a;
-  --lost: #d95926;
-  --risk-growth: #f0a07f;
-  --risk-growth-wash: rgba(217, 89, 38, 0.2);
-  --risk-data: #f5c04a;
-  --risk-data-wash: rgba(250, 178, 25, 0.16);
-  --action: #a49bf2;
-  --action-wash: rgba(144, 133, 233, 0.16);
-}
 
 * {
   box-sizing: border-box;
@@ -115,6 +66,11 @@ body {
   padding: 0;
 }
 
+/* Reserve the scrollbar's width so the layout doesn't shift when it appears */
+html {
+  scrollbar-gutter: stable;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -123,8 +79,11 @@ body {
 
 body {
   background: var(--page);
-  color: var(--text-primary);
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -140,6 +99,22 @@ p {
   margin: 0;
 }
 
-button {
-  font-family: inherit;
+button,
+select {
+  font: inherit;
+}
+
+option {
+  color: var(--text);
+  background: var(--surface);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-strong);
+  text-decoration: underline;
 }

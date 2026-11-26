@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import quality from '../data/dataQuality.json';
 import notes from '../data/dataNotes.json';
 import { fmtInt, fmtPct } from '../lib/format';
+import { IconBadge } from './Icon';
 
 type Removed = (typeof quality.removed)[number];
 type Fixed = (typeof quality.fixed)[number];
@@ -108,21 +109,6 @@ function downloadCsv(group: ProblemGroup) {
 
 /* ---------- Pieces ---------- */
 
-function FlowStep({ value, label, tone }: { value: string; label: string; tone?: 'minus' | 'final' }) {
-  return (
-    <div className={`dq-step ${tone ? `is-${tone}` : ''}`}>
-      <div className="dq-step-value">{value}</div>
-      <div className="dq-step-label">{label}</div>
-    </div>
-  );
-}
-
-const Arrow = () => (
-  <span className="dq-arrow" aria-hidden="true">
-    →
-  </span>
-);
-
 function RuleTable({ title, note, rules }: { title: string; note: ReactNode; rules: typeof quality.rules }) {
   if (rules.length === 0) return null;
   const isDerived = rules[0].type === 'Derived';
@@ -178,179 +164,174 @@ export default function DataNotesPanel() {
   const group = GROUPS.find((g) => g.key === selected) ?? GROUPS[0];
   const maxCount = Math.max(...GROUPS.map((g) => g.count));
   const r = quality.reconciliation;
+  const clean = r.clean ?? 0;
   const fixes = quality.rules.filter((x) => x.type === 'Fix');
   const guards = quality.rules.filter((x) => x.type === 'Guard');
   const derived = quality.rules.filter((x) => x.type === 'Derived');
   const totalProblems = GROUPS.reduce((a, g) => a + g.count, 0);
 
   return (
-    <div className="dq">
-      {/* 1. Where the rows went */}
-      <div className="card dq-flow">
-        <FlowStep value={fmtInt(r.raw ?? 0)} label="raw planting rows received" />
-        <Arrow />
-        <FlowStep value={`−${fmtInt(r.removed ?? 0)}`} label="duplicate rows removed" tone="minus" />
-        <Arrow />
-        <FlowStep value={fmtInt(r.clean ?? 0)} label="clean rows used in this dashboard" />
-        <Arrow />
-        <FlowStep
-          value={fmtInt(notes.auditedRows)}
-          label={`reached their 12-month audit (${fmtPct(notes.auditedRows / (r.clean ?? 1), 0)})`}
-          tone="final"
-        />
-        <div className="dq-flow-side">
-          <span>
-            <strong>{fmtInt(quality.fixed.length)}</strong> values corrected in place
+    <details className="card dq-card">
+      <summary className="dq-summary">
+        <span className="card-name is-lg">
+          <IconBadge name="database" tone="slate" />
+          Data Quality
+        </span>
+        <span className="dq-summary-side">
+          <span className="card-meta">
+            {fmtInt(totalProblems)} issues · {GROUPS.length} types
           </span>
-          <span>
-            <strong>{fmtInt(r.exceptions ?? 0)}</strong> rows failed a check
+          <span className="dq-toggle">
+            Show / hide <span aria-hidden="true">▾</span>
           </span>
-        </div>
-      </div>
+        </span>
+      </summary>
 
-      {/* 2. What was wrong, row by row */}
-      <div className="card dq-problems">
-        <div className="dq-problems-head">
-          <div>
-            <div className="card-title">Problems found and fixed</div>
-            <div className="card-caption">
-              {fmtInt(totalProblems)} issues across {GROUPS.length} types. Pick one to review the exact
-              rows.
+      <div className="dq-body">
+        <div className="dq-top">
+          {/* Where the rows went */}
+          <div className="dq-stats">
+            <div className="dq-stat">
+              <b>{fmtInt(r.raw ?? 0)}</b>
+              <span>raw rows</span>
+            </div>
+            <div className="dq-stat is-accent">
+              <b>{fmtInt(clean)}</b>
+              <span>clean rows</span>
+            </div>
+            <div className="dq-stat">
+              <b>{fmtInt(notes.auditedRows)}</b>
+              <span>audited ({fmtPct(notes.auditedRows / (clean || 1), 0)})</span>
             </div>
           </div>
-        </div>
 
-        <div className="dq-problems-body">
-          <ul className="dq-types" role="listbox" aria-label="Problem type">
+          {/* What was wrong: pick a type to see its rows below */}
+          <ul className="dq-issues" aria-label="Problem types">
             {GROUPS.map((g) => (
               <li key={g.key}>
                 <button
                   type="button"
-                  role="option"
-                  aria-selected={g.key === group.key}
-                  className={`dq-type ${g.key === group.key ? 'is-active' : ''}`}
+                  className={`dq-issue ${g.key === group.key ? 'is-active' : ''}`}
+                  aria-pressed={g.key === group.key}
+                  title={`${g.action} · ${g.rule}`}
                   onClick={() => setSelected(g.key)}
                 >
-                  <span className="dq-type-top">
-                    <span className="dq-type-label">{g.label}</span>
-                    <span className="dq-type-count">{fmtInt(g.count)}</span>
+                  <span className="dq-issue-name">{g.label}</span>
+                  <span className="hbar is-xs" aria-hidden="true">
+                    <span className="is-slate" style={{ width: `${(g.count / maxCount) * 100}%` }} />
                   </span>
-                  <span className="dq-type-bar" aria-hidden="true">
-                    <span style={{ width: `${(g.count / maxCount) * 100}%` }} />
-                  </span>
-                  <span className="dq-type-action">
-                    {g.action} · {g.rule}
-                  </span>
+                  <b className="num">{fmtInt(g.count)}</b>
                 </button>
               </li>
             ))}
           </ul>
+        </div>
 
-          <div className="dq-detail">
-            <div className="dq-detail-head">
-              <span>
-                <strong>{fmtInt(group.count)}</strong> {group.kind === 'removed' ? 'rows' : 'values'} ·{' '}
-                {group.action}
-              </span>
-              <button type="button" className="dq-download" onClick={() => downloadCsv(group)}>
-                Download CSV
-              </button>
-            </div>
-            <div className="dq-scroll">
-              {group.kind === 'removed' ? (
-                <table className="data-table dq-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Raw row</th>
-                      <th scope="col">Copy of row</th>
-                      <th scope="col" className="dq-left">Planting ID</th>
-                      <th scope="col" className="dq-left">Date</th>
-                      <th scope="col" className="dq-left">Site</th>
-                      <th scope="col">Seedlings</th>
+        <div className="dq-detail">
+          <div className="dq-detail-head">
+            <span>
+              <strong>{group.label}</strong> · {fmtInt(group.count)}{' '}
+              {group.kind === 'removed' ? 'rows' : 'values'} · {group.action} · {group.rule}
+            </span>
+            <button type="button" className="dq-download" onClick={() => downloadCsv(group)}>
+              Download CSV
+            </button>
+          </div>
+          <div className="dq-scroll">
+            {group.kind === 'removed' ? (
+              <table className="data-table dq-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Raw row</th>
+                    <th scope="col">Copy of row</th>
+                    <th scope="col" className="dq-left">Planting ID</th>
+                    <th scope="col" className="dq-left">Date</th>
+                    <th scope="col" className="dq-left">Site</th>
+                    <th scope="col">Seedlings</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(group.rows as Removed[]).map((x) => (
+                    <tr key={x.rawRow}>
+                      <th scope="row">{x.rawRow}</th>
+                      <td>{x.keptRow}</td>
+                      <td className="dq-left">{x.plantingId}</td>
+                      <td className="dq-left">{x.date}</td>
+                      <td className="dq-left">{x.site}</td>
+                      <td>{fmtInt(x.planted)}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {(group.rows as Removed[]).map((x) => (
-                      <tr key={x.rawRow}>
-                        <th scope="row">{x.rawRow}</th>
-                        <td>{x.keptRow}</td>
-                        <td className="dq-left">{x.plantingId}</td>
-                        <td className="dq-left">{x.date}</td>
-                        <td className="dq-left">{x.site}</td>
-                        <td>{fmtInt(x.planted)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <table className="data-table dq-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Raw row</th>
-                      <th scope="col" className="dq-left">Planting ID</th>
-                      <th scope="col" className="dq-left">Column</th>
-                      <th scope="col" className="dq-left">Was</th>
-                      <th scope="col" className="dq-left">Now</th>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <table className="data-table dq-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Raw row</th>
+                    <th scope="col" className="dq-left">Planting ID</th>
+                    <th scope="col" className="dq-left">Column</th>
+                    <th scope="col" className="dq-left">Was</th>
+                    <th scope="col" className="dq-left">Now</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(group.rows as Fixed[]).map((x) => (
+                    <tr key={`${x.plantingId}-${x.rawRow}-${x.column}`}>
+                      <th scope="row">{x.rawRow}</th>
+                      <td className="dq-left">{x.plantingId}</td>
+                      <td className="dq-left">{x.column}</td>
+                      <td className="dq-left dq-was">
+                        <ShowValue value={x.oldValue} />
+                      </td>
+                      <td className="dq-left dq-now">{x.newValue}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {(group.rows as Fixed[]).map((x) => (
-                      <tr key={`${x.plantingId}-${x.rawRow}-${x.column}`}>
-                        <th scope="row">{x.rawRow}</th>
-                        <td className="dq-left">{x.plantingId}</td>
-                        <td className="dq-left">{x.column}</td>
-                        <td className="dq-left dq-was">
-                          <ShowValue value={x.oldValue} />
-                        </td>
-                        <td className="dq-left dq-now">{x.newValue}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-            {group.key === 'Extra space' && (
-              <p className="footnote">
-                <span className="dq-space">·</span> marks an extra space that was trimmed.
-              </p>
+                  ))}
+                </tbody>
+              </table>
             )}
           </div>
-        </div>
-      </div>
-
-      {/* 3. The rules, folded away until asked for */}
-      <details className="card dq-rules">
-        <summary>
-          <span className="dq-rules-title">How we checked and cleaned the data</span>
-          <span className="dq-rules-meta">
-            {quality.rules.length} rules · {fixes.length} fixes · {guards.length} checks ·{' '}
-            {derived.length} added columns
-          </span>
-        </summary>
-        <div className="dq-rules-body">
-          <RuleTable title="Fixes" note="Known defects we corrected." rules={fixes} />
-          {quality.speciesLookup.length > 0 && (
-            <div className="dq-lookup">
-              <span className="dq-lookup-title">Species Group lookup used by R3:</span>
-              {quality.speciesLookup.map((l) => (
-                <span key={l.group} className="dq-lookup-item">
-                  <strong>{l.group}</strong> = {l.species}
-                </span>
-              ))}
-            </div>
+          {group.key === 'Extra space' && (
+            <p className="footnote">
+              <span className="dq-space">·</span> marks an extra space that was trimmed.
+            </p>
           )}
-          <RuleTable
-            title="Checks"
-            note="Rows that fail go to an Exceptions list. None failed."
-            rules={guards}
-          />
-          <RuleTable title="Added columns" note="Calculated fields the metrics use." rules={derived} />
         </div>
-      </details>
 
-      <p className="dq-footnote">
-        {notes.joins} Data as of {notes.asOf}.
-      </p>
-    </div>
+        <div className="dq-totals">
+          <b className="text-strong">{fmtInt(quality.fixed.length)}</b> values corrected in place ·{' '}
+          <b className="text-strong">{fmtInt(r.exceptions ?? 0)}</b> rows failed a check
+        </div>
+
+        {/* The rules, folded away until asked for */}
+        <details className="dq-rules">
+          <summary>
+            <span className="dq-rules-title">How we checked and cleaned the data</span>
+            <span className="dq-rules-meta">
+              {quality.rules.length} rules · {fixes.length} fixes · {guards.length} checks ·{' '}
+              {derived.length} added columns
+            </span>
+          </summary>
+          <div className="dq-rules-body">
+            <RuleTable title="Fixes" note="Known defects we corrected." rules={fixes} />
+            {quality.speciesLookup.length > 0 && (
+              <div className="dq-lookup">
+                <span className="dq-lookup-title">Species Group lookup used by R3:</span>
+                {quality.speciesLookup.map((l) => (
+                  <span key={l.group} className="dq-lookup-item">
+                    <strong>{l.group}</strong> = {l.species}
+                  </span>
+                ))}
+              </div>
+            )}
+            <RuleTable
+              title="Checks"
+              note="Rows that fail go to an Exceptions list. None failed."
+              rules={guards}
+            />
+            <RuleTable title="Added columns" note="Calculated fields the metrics use." rules={derived} />
+          </div>
+        </details>
+      </div>
+    </details>
   );
 }

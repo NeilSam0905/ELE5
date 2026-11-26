@@ -1,84 +1,111 @@
 import { useMemo, useState } from 'react';
 import './App.css';
-import { useTheme } from './lib/useTheme';
-import { light, dark } from './lib/palette';
-import { ALL_ROWS, applyFilters, type Filters } from './lib/metrics';
+import { light } from './lib/palette';
+import { ALL_ROWS, type Filters } from './lib/metrics';
 import { buildKpiContext } from './lib/kpi';
+import { fmtInt } from './lib/format';
 import { YEARS } from './lib/types';
+import Icon from './components/Icon';
 import FilterBar from './components/FilterBar';
-import KpiRow from './components/KpiRow';
-import OverviewSummary from './components/OverviewSummary';
-import RiskSection from './components/RiskSection';
+import Modal from './components/Modal';
+import SurvivalCard from './components/overview/SurvivalCard';
+import KpiTile from './components/overview/KpiTile';
+import MainRisks from './components/risks/MainRisks';
+import CausesCard from './components/risks/CausesCard';
+import CostCard from './components/CostCard';
 import RecommendationList from './components/RecommendationList';
 import DataNotesPanel from './components/DataNotesPanel';
+import KpiModal from './components/kpi/KpiModal';
+import { KPI_GROUPS } from './components/kpi/groups';
+
+const group = (id: string) => KPI_GROUPS.find((g) => g.id === id)!;
 
 function App() {
-  const { isDark, toggle } = useTheme();
-  const scheme = isDark ? dark : light;
   const [filters, setFilters] = useState<Filters>({ years: [...YEARS], region: 'All' });
-  // Which KPI detail modal is open; recommendations can open one as evidence.
+  // Which KPI detail modal is open; cards and recommendations can both open one.
   const [openKpi, setOpenKpi] = useState<string | null>(null);
 
-  const filtered = useMemo(() => applyFilters(ALL_ROWS, filters), [filters]);
-  // Per-year / per-region figures shared by the KPI cards, risks and recommendations.
+  // Per-year / per-region figures shared by every card on the page.
   const ctx = useMemo(() => buildKpiContext(ALL_ROWS, filters), [filters]);
 
+  const openGroup = KPI_GROUPS.find((g) => g.id === openKpi) ?? null;
+  const closeModal = () => setOpenKpi(null);
+
   return (
-    <>
-      <nav className="navbar" aria-label="Dashboard navigation and filters">
-        <div className="navbar-inner">
-          <div className="navbar-brand">
-            <div className="navbar-eyebrow">
-              Board of Trustees &amp; Corporate Partner Council Briefing
+    <div className="page">
+      <div className="page-inner">
+        <header className="topbar">
+          <div className="brand">
+            <span className="brand-mark">
+              <Icon name="chart" size={20} />
+            </span>
+            <div>
+              <h1 className="brand-title">Luntian Reforestation Trust</h1>
+              <p className="brand-sub">Board of Trustees &amp; Corporate Partner Council Briefing</p>
             </div>
-            <h1 className="navbar-title">Luntian Reforestation Trust</h1>
           </div>
-          <div className="navbar-controls">
+          <div className="topbar-controls">
             <FilterBar filters={filters} setFilters={setFilters} />
-            <button className="theme-toggle" onClick={toggle}>
-              {isDark ? '☀ Light mode' : '☾ Dark mode'}
-            </button>
           </div>
-        </div>
-      </nav>
+        </header>
 
-      <main className="dashboard">
-        <section className="section">
-          <span className="section-tag tag-overview">Big picture</span>
-          <div className="section-title">Planting Overview</div>
-          <OverviewSummary ctx={ctx} />
-          <KpiRow
-            ctx={ctx}
-            setFilters={setFilters}
-            scheme={scheme}
-            openId={openKpi}
-            onOpenChange={setOpenKpi}
-          />
-        </section>
+        <main className="layout">
+          <div className="row row-kpis">
+            <SurvivalCard ctx={ctx} onOpen={() => setOpenKpi('survival')} />
+            <KpiTile
+              group={group('scale')}
+              ctx={ctx}
+              icon="sprout"
+              caption={<>seedlings planted · {fmtInt(ctx.m.hectaresCovered)} ha</>}
+              onOpen={() => setOpenKpi('scale')}
+            />
+            <KpiTile
+              group={group('cost')}
+              ctx={ctx}
+              icon="coins"
+              caption="per surviving tree"
+              onOpen={() => setOpenKpi('cost')}
+            />
+            <KpiTile
+              group={group('practices')}
+              ctx={ctx}
+              icon="sun"
+              tone="risk"
+              caption="planted in the dry season (Mar–May)"
+              onOpen={() => setOpenKpi('practices')}
+            />
+          </div>
 
-        <section className="section">
-          <span className="section-tag tag-risk">What's at risk</span>
-          <RiskSection rows={ALL_ROWS} ctx={ctx} />
-        </section>
+          <div className="row row-risks">
+            <MainRisks rows={ALL_ROWS} ctx={ctx} />
+            <CausesCard rows={ALL_ROWS} ctx={ctx} />
+          </div>
 
-        <section className="section">
-          <span className="section-tag tag-action">What to do next</span>
-          <div className="section-title">Recommended Actions</div>
-          <RecommendationList rows={ALL_ROWS} ctx={ctx} onOpenKpi={setOpenKpi} />
-        </section>
+          <div className="row row-actions">
+            <CostCard ctx={ctx} />
+            <RecommendationList rows={ALL_ROWS} ctx={ctx} onOpenKpi={setOpenKpi} />
+          </div>
 
-        <section className="section">
-          <span className="section-tag tag-notes">Data notes</span>
-          <div className="section-title">Data Quality</div>
           <DataNotesPanel />
-        </section>
+        </main>
+      </div>
 
-        <footer className="footer">
-          <span>Luntian Reforestation Trust · Case 05 · Descriptive Analytics</span>
-          <span>{filtered.length.toLocaleString()} rows in current view</span>
-        </footer>
-      </main>
-    </>
+      <Modal
+        open={openGroup !== null}
+        onClose={closeModal}
+        labelledBy={openGroup ? `kpi-modal-${openGroup.id}` : undefined}
+      >
+        {openGroup && (
+          <KpiModal
+            group={openGroup}
+            ctx={ctx}
+            scheme={light}
+            onFiltersChange={setFilters}
+            onClose={closeModal}
+          />
+        )}
+      </Modal>
+    </div>
   );
 }
 
